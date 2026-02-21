@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game of Life</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --green: #00ff88;
+      --green-dim: #00cc6a;
+      --text: #e0e0e0;
+      --muted: #888;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Live canvas background */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      opacity: 0.08;
+      z-index: 0;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(720px, 92vw);
+      padding: 80px 0 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Hero */
+    .hero { text-align: center; }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--green); }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+    .hero-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Demo canvas */
+    .demo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .demo-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red   { background: #ff5f57; }
+    .dot-yellow{ background: #febc2e; }
+    .dot-green { background: #28c840; }
+    #demo-canvas {
+      display: block;
+      width: 100%;
+      image-rendering: pixelated;
+    }
+    .demo-controls {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .ctrl-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: border-color 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--green); color: var(--green); }
+
+    /* Rules */
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+    .rules { display: grid; gap: 12px; }
+    .rule {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .rule-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      width: 36px;
+      text-align: center;
+    }
+    .rule-text strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
+    .rule-text span { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+
+    /* Controls table */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 24px;
+      align-items: center;
+    }
+    kbd {
+      display: inline-block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--green);
+    }
+    .controls-grid span { color: var(--muted); font-size: 0.9rem; }
+
+    /* Install */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--green);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .copy-btn:hover { color: var(--green); border-color: var(--green); }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px;
+      text-align: center;
+    }
+    footer a { color: var(--green); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="badge">Conway's Cellular Automaton</div>
+    <h1>Game of <span>Life</span></h1>
+    <p>A terminal-based simulation of Conway's Game of Life. Watch cells evolve, die, and be reborn — all in your terminal.</p>
+    <div class="hero-buttons">
+      <a class="btn btn-primary" href="https://github.com/attetl/game-of-life">View on GitHub</a>
+      <a class="btn btn-secondary" href="https://github.com/attetl/game-of-life/blob/master/game_of_life.py">Browse Source</a>
+    </div>
+  </section>
+
+  <!-- Live demo -->
+  <section class="demo">
+    <div class="demo-header">
+      <div class="dot dot-red"></div>
+      <div class="dot dot-yellow"></div>
+      <div class="dot dot-green"></div>
+      <span style="margin-left:8px;font-size:0.8rem;color:var(--muted);">game_of_life.py — live preview</span>
+    </div>
+    <canvas id="demo-canvas" height="260"></canvas>
+    <div class="demo-controls">
+      <button class="ctrl-btn" id="btn-pause">Pause</button>
+      <button class="ctrl-btn" id="btn-restart">Restart</button>
+    </div>
+  </section>
+
+  <!-- Rules -->
+  <section>
+    <div class="section-title">The Rules</div>
+    <div class="rules">
+      <div class="rule">
+        <div class="rule-icon">💀</div>
+        <div class="rule-text">
+          <strong>Underpopulation</strong>
+          <span>A live cell with fewer than 2 live neighbors dies.</span>
+        </div>
+      </div>
+      <div class="rule">
+        <div class="rule-icon">✅</div>
+        <div class="rule-text">
+          <strong>Survival</strong>
+          <span>A live cell with 2 or 3 live neighbors lives on.</span>
+        </div>
+      </div>
+      <div class="rule">
+        <div class="rule-icon">🔥</div>
+        <div class="rule-text">
+          <strong>Overpopulation</strong>
+          <span>A live cell with more than 3 live neighbors dies.</span>
+        </div>
+      </div>
+      <div class="rule">
+        <div class="rule-icon">🌱</div>
+        <div class="rule-text">
+          <strong>Reproduction</strong>
+          <span>A dead cell with exactly 3 live neighbors becomes alive.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section>
+    <div class="section-title">Controls</div>
+    <div class="controls-grid">
+      <kbd>p</kbd><span>Pause / Resume</span>
+      <kbd>r</kbd><span>Restart with new random grid</span>
+      <kbd>+</kbd><span>Increase speed</span>
+      <kbd>-</kbd><span>Decrease speed</span>
+      <kbd>q</kbd><span>Quit</span>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section>
+    <div class="section-title">Run It</div>
+    <div class="code-block">
+      <code>python3 game_of_life.py</code>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('python3 game_of_life.py');this.textContent='Copied!'">Copy</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built by <a href="https://github.com/attetl">attetl</a> &nbsp;·&nbsp;
+  <a href="https://github.com/attetl/game-of-life">Source on GitHub</a>
+</footer>
+
+<script>
+// ── Background canvas (faint) ──────────────────────────────────────────────
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const CELL = 14;
+let bgGrid, bgCols, bgRows;
+
+function bgInit() {
+  bgCanvas.width  = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+  bgCols = Math.ceil(bgCanvas.width  / CELL) + 2;
+  bgRows = Math.ceil(bgCanvas.height / CELL) + 2;
+  bgGrid = Array.from({length: bgRows}, () =>
+    Array.from({length: bgCols}, () => Math.random() < 0.28 ? 1 : 0));
+}
+
+function bgStep() {
+  const next = Array.from({length: bgRows}, () => new Array(bgCols).fill(0));
+  for (let r = 0; r < bgRows; r++) {
+    for (let c = 0; c < bgCols; c++) {
+      let n = 0;
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          n += bgGrid[(r+dr+bgRows)%bgRows][(c+dc+bgCols)%bgCols];
+        }
+      next[r][c] = bgGrid[r][c] ? (n===2||n===3?1:0) : (n===3?1:0);
+    }
+  }
+  bgGrid = next;
+}
+
+function bgDraw() {
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  bgCtx.fillStyle = '#00ff88';
+  for (let r = 0; r < bgRows; r++)
+    for (let c = 0; c < bgCols; c++)
+      if (bgGrid[r][c])
+        bgCtx.fillRect(c*CELL, r*CELL, CELL-1, CELL-1);
+}
+
+// ── Demo canvas ────────────────────────────────────────────────────────────
+const demo = document.getElementById('demo-canvas');
+const dCtx = demo.getContext('2d');
+const D = 8;
+let dGrid, dCols, dRows, dPaused = false;
+
+function dInit() {
+  const w = demo.parentElement.clientWidth;
+  demo.width  = w;
+  dCols = Math.floor(w / D);
+  dRows = Math.floor(260 / D);
+  dGrid = Array.from({length: dRows}, () =>
+    Array.from({length: dCols}, () => Math.random() < 0.3 ? 1 : 0));
+}
+
+function dStep() {
+  const next = Array.from({length: dRows}, () => new Array(dCols).fill(0));
+  for (let r = 0; r < dRows; r++) {
+    for (let c = 0; c < dCols; c++) {
+      let n = 0;
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr===0&&dc===0) continue;
+          n += dGrid[(r+dr+dRows)%dRows][(c+dc+dCols)%dCols];
+        }
+      next[r][c] = dGrid[r][c] ? (n===2||n===3?1:0) : (n===3?1:0);
+    }
+  }
+  dGrid = next;
+}
+
+function dDraw() {
+  dCtx.fillStyle = '#161616';
+  dCtx.fillRect(0, 0, demo.width, demo.height);
+  dCtx.fillStyle = '#00ff88';
+  for (let r = 0; r < dRows; r++)
+    for (let c = 0; c < dCols; c++)
+      if (dGrid[r][c])
+        dCtx.fillRect(c*D, r*D, D-1, D-1);
+}
+
+document.getElementById('btn-pause').addEventListener('click', function() {
+  dPaused = !dPaused;
+  this.textContent = dPaused ? 'Resume' : 'Pause';
+});
+document.getElementById('btn-restart').addEventListener('click', dInit);
+
+window.addEventListener('resize', () => { bgInit(); dInit(); });
+
+bgInit(); dInit();
+
+let tick = 0;
+function loop() {
+  tick++;
+  if (tick % 4 === 0)  { bgStep(); bgDraw(); }
+  if (tick % 3 === 0 && !dPaused) { dStep(); dDraw(); }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
