@@ -32,15 +32,15 @@
       position: fixed;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      opacity: 0.08;
+      opacity: 0.06;
       z-index: 0;
     }
 
     main {
       position: relative;
       z-index: 1;
-      width: min(720px, 92vw);
-      padding: 80px 0 60px;
+      width: min(760px, 94vw);
+      padding: 64px 0 60px;
       display: flex;
       flex-direction: column;
       gap: 48px;
@@ -61,7 +61,7 @@
       margin-bottom: 24px;
     }
     .hero h1 {
-      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
@@ -69,7 +69,7 @@
     }
     .hero h1 span { color: var(--green); }
     .hero p {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--muted);
       max-width: 480px;
       margin: 0 auto 32px;
@@ -80,7 +80,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 24px;
+      padding: 11px 22px;
       border-radius: 8px;
       font-size: 0.95rem;
       font-weight: 500;
@@ -88,82 +88,166 @@
       transition: opacity 0.15s, transform 0.15s;
     }
     .btn:hover { opacity: 0.85; transform: translateY(-1px); }
-    .btn-primary {
-      background: var(--green);
-      color: #000;
-    }
+    .btn-primary { background: var(--green); color: #000; }
     .btn-secondary {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
-    /* Demo canvas */
-    .demo {
+    /* ── Demo ──────────────────────────────────────────────────────────────── */
+    .demo-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
     }
-    .demo-header {
+
+    .demo-titlebar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
+      justify-content: space-between;
+      padding: 11px 16px;
       border-bottom: 1px solid var(--border);
+      gap: 12px;
     }
-    .dot { width: 12px; height: 12px; border-radius: 50%; }
-    .dot-red   { background: #ff5f57; }
-    .dot-yellow{ background: #febc2e; }
-    .dot-green { background: #28c840; }
+    .demo-dots { display: flex; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .dot-red    { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green  { background: #28c840; }
+
+    .demo-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex: 1;
+      text-align: center;
+    }
+
+    .demo-stats {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: monospace;
+      white-space: nowrap;
+    }
+    .demo-stats span { color: var(--green); }
+
+    /* Canvas */
     #demo-canvas {
       display: block;
       width: 100%;
+      cursor: crosshair;
       image-rendering: pixelated;
     }
+
+    /* Controls bar */
     .demo-controls {
       display: flex;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 12px 16px;
       border-top: 1px solid var(--border);
     }
+
     .ctrl-btn {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.85rem;
-      transition: border-color 0.15s;
+      font-size: 0.82rem;
+      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .ctrl-btn:hover { border-color: var(--green); color: var(--green); }
+    .ctrl-btn.active { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.07); }
+
+    .ctrl-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .speed-wrap label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 80px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: var(--green);
+      cursor: pointer;
+    }
+
+    /* Presets row */
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px 12px;
+      flex-wrap: wrap;
+    }
+    .presets-label { font-size: 0.78rem; color: var(--muted); flex-shrink: 0; }
+    .preset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 3px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--green-dim); color: var(--text); }
+
+    /* Hint */
+    .demo-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 0 16px 10px;
+    }
 
     /* Rules */
     .section-title {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       color: var(--text);
     }
-    .rules { display: grid; gap: 12px; }
+    .rules { display: grid; gap: 10px; }
     .rule {
       display: flex;
-      gap: 16px;
+      gap: 14px;
       align-items: flex-start;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 14px 16px;
     }
-    .rule-icon {
-      font-size: 1.4rem;
-      flex-shrink: 0;
-      width: 36px;
-      text-align: center;
-    }
-    .rule-text strong { display: block; margin-bottom: 4px; font-size: 0.95rem; }
-    .rule-text span { color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+    .rule-icon { font-size: 1.3rem; flex-shrink: 0; width: 34px; text-align: center; }
+    .rule-text strong { display: block; margin-bottom: 3px; font-size: 0.92rem; }
+    .rule-text span { color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
 
     /* Controls table */
     .controls-grid {
@@ -190,7 +274,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       font-family: monospace;
       font-size: 0.9rem;
       color: var(--green);
@@ -240,19 +324,43 @@
     </div>
   </section>
 
-  <!-- Live demo -->
-  <section class="demo">
-    <div class="demo-header">
-      <div class="dot dot-red"></div>
-      <div class="dot dot-yellow"></div>
-      <div class="dot dot-green"></div>
-      <span style="margin-left:8px;font-size:0.8rem;color:var(--muted);">game_of_life.py — live preview</span>
+  <!-- Interactive demo -->
+  <section class="demo-wrap">
+    <div class="demo-titlebar">
+      <div class="demo-dots">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+      </div>
+      <span class="demo-label">Live Demo — click or drag to draw cells</span>
+      <span class="demo-stats">gen <span id="stat-gen">0</span> &nbsp;·&nbsp; pop <span id="stat-pop">0</span></span>
     </div>
-    <canvas id="demo-canvas" height="260"></canvas>
+
+    <canvas id="demo-canvas" height="300"></canvas>
+
     <div class="demo-controls">
-      <button class="ctrl-btn" id="btn-pause">Pause</button>
-      <button class="ctrl-btn" id="btn-restart">Restart</button>
+      <button class="ctrl-btn active" id="btn-play">⏸ Pause</button>
+      <button class="ctrl-btn" id="btn-step">Step</button>
+      <div class="ctrl-sep"></div>
+      <button class="ctrl-btn" id="btn-random">Random</button>
+      <button class="ctrl-btn" id="btn-clear">Clear</button>
+      <div class="speed-wrap">
+        <label for="speed-slider">Speed</label>
+        <input type="range" id="speed-slider" min="1" max="30" value="12">
+      </div>
     </div>
+
+    <div class="presets">
+      <span class="presets-label">Patterns:</span>
+      <button class="preset-btn" data-preset="glider">Glider</button>
+      <button class="preset-btn" data-preset="blinker">Blinker</button>
+      <button class="preset-btn" data-preset="toad">Toad</button>
+      <button class="preset-btn" data-preset="beacon">Beacon</button>
+      <button class="preset-btn" data-preset="pulsar">Pulsar</button>
+      <button class="preset-btn" data-preset="glider-gun">Glider Gun</button>
+    </div>
+
+    <div class="demo-hint">Click cells to toggle · Drag to paint · All edges wrap</div>
   </section>
 
   <!-- Rules -->
@@ -290,9 +398,9 @@
     </div>
   </section>
 
-  <!-- Controls -->
+  <!-- Terminal controls -->
   <section>
-    <div class="section-title">Controls</div>
+    <div class="section-title">Terminal Controls</div>
     <div class="controls-grid">
       <kbd>p</kbd><span>Pause / Resume</span>
       <kbd>r</kbd><span>Restart with new random grid</span>
@@ -318,24 +426,24 @@
 </footer>
 
 <script>
-// ── Background canvas (faint) ──────────────────────────────────────────────
+// ── Background canvas (ambient, faint) ────────────────────────────────────
 const bgCanvas = document.getElementById('bg-canvas');
-const bgCtx = bgCanvas.getContext('2d');
-const CELL = 14;
+const bgCtx    = bgCanvas.getContext('2d');
+const BG_CELL  = 14;
 let bgGrid, bgCols, bgRows;
 
 function bgInit() {
   bgCanvas.width  = window.innerWidth;
   bgCanvas.height = window.innerHeight;
-  bgCols = Math.ceil(bgCanvas.width  / CELL) + 2;
-  bgRows = Math.ceil(bgCanvas.height / CELL) + 2;
+  bgCols = Math.ceil(bgCanvas.width  / BG_CELL) + 2;
+  bgRows = Math.ceil(bgCanvas.height / BG_CELL) + 2;
   bgGrid = Array.from({length: bgRows}, () =>
     Array.from({length: bgCols}, () => Math.random() < 0.28 ? 1 : 0));
 }
 
 function bgStep() {
   const next = Array.from({length: bgRows}, () => new Array(bgCols).fill(0));
-  for (let r = 0; r < bgRows; r++) {
+  for (let r = 0; r < bgRows; r++)
     for (let c = 0; c < bgCols; c++) {
       let n = 0;
       for (let dr = -1; dr <= 1; dr++)
@@ -345,7 +453,6 @@ function bgStep() {
         }
       next[r][c] = bgGrid[r][c] ? (n===2||n===3?1:0) : (n===3?1:0);
     }
-  }
   bgGrid = next;
 }
 
@@ -355,68 +462,284 @@ function bgDraw() {
   for (let r = 0; r < bgRows; r++)
     for (let c = 0; c < bgCols; c++)
       if (bgGrid[r][c])
-        bgCtx.fillRect(c*CELL, r*CELL, CELL-1, CELL-1);
+        bgCtx.fillRect(c*BG_CELL, r*BG_CELL, BG_CELL-1, BG_CELL-1);
 }
 
-// ── Demo canvas ────────────────────────────────────────────────────────────
-const demo = document.getElementById('demo-canvas');
-const dCtx = demo.getContext('2d');
-const D = 8;
-let dGrid, dCols, dRows, dPaused = false;
+// ── Interactive demo ──────────────────────────────────────────────────────
+const demo  = document.getElementById('demo-canvas');
+const dCtx  = demo.getContext('2d');
+const D     = 9;       // cell size in px
+let dGrid, dCols, dRows;
+let dRunning = true;
+let dGen = 0, dPop = 0;
+let dDesiredFPS = 12;  // controlled by slider
+let dLastTime   = 0;
+let dPaintValue = null;  // what we paint on drag (0 or 1)
 
-function dInit() {
+const statGen = document.getElementById('stat-gen');
+const statPop = document.getElementById('stat-pop');
+
+function makeGrid(rows, cols) {
+  return Array.from({length: rows}, () => new Array(cols).fill(0));
+}
+
+function dInit(fill) {
   const w = demo.parentElement.clientWidth;
-  demo.width  = w;
+  demo.width = w;
   dCols = Math.floor(w / D);
-  dRows = Math.floor(260 / D);
-  dGrid = Array.from({length: dRows}, () =>
-    Array.from({length: dCols}, () => Math.random() < 0.3 ? 1 : 0));
+  dRows = Math.floor(300 / D);
+  dGrid = makeGrid(dRows, dCols);
+  dGen  = 0;
+  if (fill === 'random') {
+    for (let r = 0; r < dRows; r++)
+      for (let c = 0; c < dCols; c++)
+        dGrid[r][c] = Math.random() < 0.28 ? 1 : 0;
+  }
+  dDraw();
+  updateStats();
 }
 
 function dStep() {
-  const next = Array.from({length: dRows}, () => new Array(dCols).fill(0));
-  for (let r = 0; r < dRows; r++) {
+  const next = makeGrid(dRows, dCols);
+  let pop = 0;
+  for (let r = 0; r < dRows; r++)
     for (let c = 0; c < dCols; c++) {
       let n = 0;
       for (let dr = -1; dr <= 1; dr++)
         for (let dc = -1; dc <= 1; dc++) {
-          if (dr===0&&dc===0) continue;
+          if (dr === 0 && dc === 0) continue;
           n += dGrid[(r+dr+dRows)%dRows][(c+dc+dCols)%dCols];
         }
       next[r][c] = dGrid[r][c] ? (n===2||n===3?1:0) : (n===3?1:0);
+      pop += next[r][c];
     }
-  }
   dGrid = next;
+  dPop  = pop;
+  dGen++;
 }
 
 function dDraw() {
-  dCtx.fillStyle = '#161616';
+  dCtx.fillStyle = '#0f0f0f';
   dCtx.fillRect(0, 0, demo.width, demo.height);
-  dCtx.fillStyle = '#00ff88';
+
+  // Grid lines (subtle)
+  dCtx.strokeStyle = 'rgba(255,255,255,0.025)';
+  dCtx.lineWidth   = 0.5;
+  for (let c = 0; c <= dCols; c++) {
+    dCtx.beginPath();
+    dCtx.moveTo(c*D, 0);
+    dCtx.lineTo(c*D, dRows*D);
+    dCtx.stroke();
+  }
+  for (let r = 0; r <= dRows; r++) {
+    dCtx.beginPath();
+    dCtx.moveTo(0, r*D);
+    dCtx.lineTo(dCols*D, r*D);
+    dCtx.stroke();
+  }
+
+  // Live cells
   for (let r = 0; r < dRows; r++)
     for (let c = 0; c < dCols; c++)
-      if (dGrid[r][c])
-        dCtx.fillRect(c*D, r*D, D-1, D-1);
+      if (dGrid[r][c]) {
+        dCtx.fillStyle = '#00ff88';
+        dCtx.fillRect(c*D+1, r*D+1, D-2, D-2);
+      }
 }
 
-document.getElementById('btn-pause').addEventListener('click', function() {
-  dPaused = !dPaused;
-  this.textContent = dPaused ? 'Resume' : 'Pause';
+function updateStats() {
+  // count pop if we're not tracking it already
+  if (dGen === 0) {
+    let p = 0;
+    for (let r = 0; r < dRows; r++)
+      for (let c = 0; c < dCols; c++) p += dGrid[r][c];
+    dPop = p;
+  }
+  statGen.textContent = dGen;
+  statPop.textContent = dPop;
+}
+
+// ── Pause / Play ──────────────────────────────────────────────────────────
+const btnPlay = document.getElementById('btn-play');
+btnPlay.addEventListener('click', () => {
+  dRunning = !dRunning;
+  btnPlay.textContent = dRunning ? '⏸ Pause' : '▶ Play';
+  btnPlay.classList.toggle('active', dRunning);
 });
-document.getElementById('btn-restart').addEventListener('click', dInit);
 
-window.addEventListener('resize', () => { bgInit(); dInit(); });
+// ── Step ──────────────────────────────────────────────────────────────────
+document.getElementById('btn-step').addEventListener('click', () => {
+  if (dRunning) { dRunning = false; btnPlay.textContent = '▶ Play'; btnPlay.classList.remove('active'); }
+  dStep(); dDraw(); updateStats();
+});
 
-bgInit(); dInit();
+// ── Random / Clear ────────────────────────────────────────────────────────
+document.getElementById('btn-random').addEventListener('click', () => dInit('random'));
+document.getElementById('btn-clear').addEventListener('click', () => dInit('empty'));
 
-let tick = 0;
-function loop() {
-  tick++;
-  if (tick % 4 === 0)  { bgStep(); bgDraw(); }
-  if (tick % 3 === 0 && !dPaused) { dStep(); dDraw(); }
-  requestAnimationFrame(loop);
+// ── Speed slider ──────────────────────────────────────────────────────────
+document.getElementById('speed-slider').addEventListener('input', function() {
+  dDesiredFPS = +this.value;
+});
+
+// ── Preset patterns ───────────────────────────────────────────────────────
+const PATTERNS = {
+  glider: [
+    [0,1,0],
+    [0,0,1],
+    [1,1,1],
+  ],
+  blinker: [
+    [1,1,1],
+  ],
+  toad: [
+    [0,1,1,1],
+    [1,1,1,0],
+  ],
+  beacon: [
+    [1,1,0,0],
+    [1,1,0,0],
+    [0,0,1,1],
+    [0,0,1,1],
+  ],
+  pulsar: [
+    [0,0,1,1,1,0,0,0,1,1,1,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,0,0,0,0,1,0,1,0,0,0,0,1],
+    [1,0,0,0,0,1,0,1,0,0,0,0,1],
+    [1,0,0,0,0,1,0,1,0,0,0,0,1],
+    [0,0,1,1,1,0,0,0,1,1,1,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,1,1,1,0,0,0,1,1,1,0,0],
+    [1,0,0,0,0,1,0,1,0,0,0,0,1],
+    [1,0,0,0,0,1,0,1,0,0,0,0,1],
+    [1,0,0,0,0,1,0,1,0,0,0,0,1],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,1,1,1,0,0,0,1,1,1,0,0],
+  ],
+  'glider-gun': [
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+    [0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+    [1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [1,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  ],
+};
+
+function stampPattern(name) {
+  const pat = PATTERNS[name];
+  if (!pat) return;
+  dInit('empty');
+  const pr = pat.length;
+  const pc = pat[0].length;
+  const or = Math.max(0, Math.floor((dRows - pr) / 2));
+  const oc = Math.max(0, Math.floor((dCols - pc) / 2));
+  for (let r = 0; r < pr && or+r < dRows; r++)
+    for (let c = 0; c < pc && oc+c < dCols; c++)
+      dGrid[or+r][oc+c] = pat[r][c];
+  dGen = 0;
+  dDraw();
+  updateStats();
 }
-loop();
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => stampPattern(btn.dataset.preset));
+});
+
+// ── Mouse / touch interaction ─────────────────────────────────────────────
+function cellAt(evt) {
+  const rect = demo.getBoundingClientRect();
+  const scaleX = demo.width / rect.width;
+  const scaleY = demo.height / rect.height;
+  const x = (evt.clientX - rect.left) * scaleX;
+  const y = (evt.clientY - rect.top)  * scaleY;
+  const c = Math.floor(x / D);
+  const r = Math.floor(y / D);
+  if (r >= 0 && r < dRows && c >= 0 && c < dCols) return [r, c];
+  return null;
+}
+
+let painting = false;
+
+demo.addEventListener('mousedown', evt => {
+  evt.preventDefault();
+  painting = true;
+  const pos = cellAt(evt);
+  if (!pos) return;
+  const [r, c] = pos;
+  dPaintValue = dGrid[r][c] === 0 ? 1 : 0;
+  dGrid[r][c] = dPaintValue;
+  dDraw(); updateStats();
+});
+
+demo.addEventListener('mousemove', evt => {
+  if (!painting) return;
+  const pos = cellAt(evt);
+  if (!pos) return;
+  const [r, c] = pos;
+  if (dGrid[r][c] !== dPaintValue) {
+    dGrid[r][c] = dPaintValue;
+    dDraw(); updateStats();
+  }
+});
+
+window.addEventListener('mouseup', () => { painting = false; });
+
+// Touch support
+demo.addEventListener('touchstart', evt => {
+  evt.preventDefault();
+  const pos = cellAt(evt.touches[0]);
+  if (!pos) return;
+  const [r, c] = pos;
+  dPaintValue = dGrid[r][c] === 0 ? 1 : 0;
+  dGrid[r][c] = dPaintValue;
+  dDraw(); updateStats();
+}, {passive: false});
+
+demo.addEventListener('touchmove', evt => {
+  evt.preventDefault();
+  const pos = cellAt(evt.touches[0]);
+  if (!pos) return;
+  const [r, c] = pos;
+  if (dGrid[r][c] !== dPaintValue) {
+    dGrid[r][c] = dPaintValue;
+    dDraw(); updateStats();
+  }
+}, {passive: false});
+
+// ── Resize ────────────────────────────────────────────────────────────────
+window.addEventListener('resize', () => { bgInit(); dInit('empty'); });
+
+// ── Main animation loop ───────────────────────────────────────────────────
+bgInit();
+dInit('random');
+
+let bgTick = 0;
+
+function loop(ts) {
+  requestAnimationFrame(loop);
+
+  // Background: ~6 fps
+  bgTick++;
+  if (bgTick % 10 === 0) { bgStep(); bgDraw(); }
+
+  // Demo: variable fps
+  if (dRunning) {
+    const interval = 1000 / dDesiredFPS;
+    if (ts - dLastTime >= interval) {
+      dLastTime = ts;
+      dStep();
+      dDraw();
+      updateStats();
+    }
+  }
+}
+
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
